@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>掼蛋出牌建议 · 玄姬</title>
+  <style>
+    :root {
+      --bg:        #1a1025;
+      --surface:   #251735;
+      --surface2:  #2e1f45;
+      --accent:    #e94580;
+      --accent2:   #c23a6e;
+      --gold:      #f0c040;
+      --text:      #f0e6f6;
+      --text-dim:  #a090b8;
+      --border:    #4a3660;
+      --radius:    14px;
+      --shadow:    0 8px 32px rgba(0,0,0,0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse at 15% 40%, rgba(233,69,128,0.12) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 15%, rgba(192,58,110,0.10) 0%, transparent 50%);
+      color: var(--text);
+      font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px 60px;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      margin-bottom: 44px;
+    }
+    header .logo {
+      font-size: 52px;
+      line-height: 1;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 0 18px rgba(233,69,128,0.55));
+    }
+    header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      background: linear-gradient(120deg, var(--accent) 30%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 3px;
+    }
+    header p {
+      margin-top: 8px;
+      color: var(--text-dim);
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 36px 40px;
+      width: 100%;
+      max-width: 640px;
+    }
+
+    /* ── Form ── */
+    .form-group {
+      margin-bottom: 22px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+    .form-group label span {
+      color: var(--text-dim);
+      font-weight: 400;
+      font-size: 12px;
+      margin-left: 6px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(233,69,128,0.18);
+    }
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    .form-group select option {
+      background: var(--surface2);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* ── Submit ── */
+    #submitBtn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+      box-shadow: 0 4px 20px rgba(233,69,128,0.35);
+      margin-top: 6px;
+    }
+    #submitBtn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(233,69,128,0.5);
+    }
+    #submitBtn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    #submitBtn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* ── Result ── */
+    #result {
+      margin-top: 28px;
+      display: none;
+    }
+    #result.show {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .result-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .result-title .icon {
+      font-size: 20px;
+      filter: drop-shadow(0 0 8px rgba(240,192,64,0.5));
+    }
+    #adviceText {
+      white-space: pre-wrap;
+      font-size: 14.5px;
+      line-height: 2;
+      color: var(--text);
+    }
+
+    /* ── Error ── */
+    #errorBox {
+      display: none;
+      background: rgba(233,69,128,0.12);
+      border: 1px solid rgba(233,69,128,0.35);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-top: 18px;
+      color: #ff8ab8;
+      font-size: 14px;
+    }
+    #errorBox.show { display: block; }
+
+    /* ── Hint ── */
+    .hint {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-top: 5px;
+    }
+
+    /* ── Footer ── */
+    footer {
+      margin-top: 40px;
+      color: var(--text-dim);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    /* ── Spinner ── */
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🎴</div>
+  <h1>掼蛋出牌建议</h1>
+  <p>Powered by MiniMax · Made by 玄姬</p>
+</header>
+
+<main class="card">
+
+  <form id="form">
+
+    <!-- 手牌 -->
+    <div class="form-group">
+      <label>🃏 手牌<span>（必填，示例：DD d 22 AA KK）</span></label>
+      <input type="text" id="handCards" placeholder="输入手牌，如：DD d 22 AA KK QQ" required />
+    </div>
+
+    <!-- 主牌等级 + 座位 -->
+    <div class="row">
+      <div class="form-group">
+        <label>👑 主牌等级</label>
+        <select id="trumpLevel">
+          <option value="2">2（最低）</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+          <option value="10">10</option>
+          <option value="J">J</option>
+          <option value="Q">Q</option>
+          <option value="K">K</option>
+          <option value="A">A（最高）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>💺 我的座位<span>（1-你 2-下家 3-对家 4-上家）</span></label>
+        <select id="position">
+          <option value="1">1号位 · 我</option>
+          <option value="2">2号位 · 下家</option>
+          <option value="3">3号位 · 对家</option>
+          <option value="4">4号位 · 上家</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 已出牌 -->
+    <div class="form-group">
+      <label>📋 已出牌<span>（上一轮出的牌，输入'无'表示主动出牌）</span></label>
+      <textarea id="playedCards" placeholder="如：对子33、单张A、顺子56789，留空则视为无"></textarea>
+    </div>
+
+    <!-- 队友 / 对手情况 -->
+    <div class="row">
+      <div class="form-group">
+        <label>🤝 队友情况<span>（可选）</span></label>
+        <input type="text" id="teammateStatus" placeholder="如：已出一半、还剩对子" />
+      </div>
+      <div class="form-group">
+        <label>⚔️ 对手情况<span>（可选）</span></label>
+        <input type="text" id="opponentInfo" placeholder="如：左边出了对K" />
+      </div>
+    </div>
+
+    <button type="submit" id="submitBtn">🔮 获取出牌建议</button>
+  </form>
+
+  <div id="errorBox"></div>
+
+  <div id="result">
+    <div class="result-title">
+      <span class="icon">✨</span>
+      <span>出牌建议</span>
+    </div>
+    <div id="adviceText"></div>
+  </div>
+
+</main>
+
+<footer>
+  掼蛋出牌建议工具 · 仅供娱乐参考
+</footer>
+
+<script>
+  const form = document.getElementById('form');
+  const submitBtn = document.getElementById('submitBtn');
+  const resultDiv = document.getElementById('result');
+  const adviceText = document.getElementById('adviceText');
+  const errorBox = document.getElementById('errorBox');
+
+  function setLoading(loading) {
+    submitBtn.disabled = loading;
+    submitBtn.innerHTML = loading
+      ? '<span class="spinner"></span>思考中…'
+      : '🔮 获取出牌建议';
+  }
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.classList.add('show');
+  }
+
+  function hideError() {
+    errorBox.classList.remove('show');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideError();
+    resultDiv.classList.remove('show');
+    setLoading(true);
+
+    const payload = {
+      hand_cards:      document.getElementById('handCards').value.trim(),
+      trump_level:     document.getElementById('trumpLevel').value,
+      played_cards:    document.getElementById('playedCards').value.trim() || '无',
+      position:        parseInt(document.getElementById('position').value),
+      teammate_status: document.getElementById('teammateStatus').value.trim() || '未知',
+      opponent_info:   document.getElementById('opponentInfo').value.trim() || '未知',
+    };
+
+    try {
+      const resp = await fetch('/api/advise', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await resp.json();
+
+      if (!data.success) {
+        showError(data.error || '出错了，请重试');
+        return;
+      }
+
+      adviceText.textContent = data.advice;
+      resultDiv.classList.add('show');
+    } catch (err) {
+      showError('网络请求失败：' + err.message);
+    } finally {
+      setLoading(false);
+    }
+  });
+</script>
+
+</body>
+</html>
